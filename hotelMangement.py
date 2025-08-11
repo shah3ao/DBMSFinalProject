@@ -373,6 +373,21 @@ def seed_sample_data():
     if is_room_available(r2, "2025-09-02", "2025-09-03"):
         make_reservation(hid, r2, g2, "2025-09-02", "2025-09-03")
 
+
+def list_guests_with_expensive_rooms(min_rate=100):
+    with sqlite3.connect(DB_PATH) as conn:
+        cur = conn.execute("""
+            SELECT g.name, h.name, rm.room_number, rm.room_type, r.check_in_date, r.check_out_date
+            FROM Reservation r
+            JOIN Guest g ON g.guest_id = r.guest_id
+            JOIN Room rm ON rm.room_id = r.room_id
+            JOIN Hotel h ON h.hotel_id = r.hotel_id
+            WHERE rm.base_rate > ?
+        """, (min_rate,))
+        for row in cur.fetchall():
+            print(row)
+
+
 # ---------------------------
 # CLI
 # ---------------------------
@@ -391,6 +406,7 @@ def menu():
     print("10) Check-Out Reservation")
     print("11) List Guest Reservations")
     print("12) Seed Sample Data")
+    print("13) List guests with rooms over $100/night")
     print("0) Exit")
 
 
@@ -495,6 +511,9 @@ def main():
             elif choice == "12":
                 seed_sample_data()
                 print("Seed data inserted.")
+
+            elif choice == "13":
+                list_guests_with_expensive_rooms()
 
             elif choice == "0":
                 print("Goodbye!")
